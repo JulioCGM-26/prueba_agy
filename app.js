@@ -323,6 +323,16 @@ navLinks.forEach((link) => {
 // Mascota interactiva: caminar, agarrar y lanzar
 const mascot = document.getElementById("page-mascot");
 if (mascot) {
+  const mamboAudio = new Audio("mambo.mp3");
+  let lastMamboAt = 0;
+  function playMambo() {
+    const now = performance.now();
+    if (now - lastMamboAt < 180) return;
+    lastMamboAt = now;
+    mamboAudio.currentTime = 0;
+    mamboAudio.play().catch(() => {});
+  }
+
   const SIZE = 96;
   const GRAVITY = 0.55;
   const BOUNCE = 0.65;
@@ -342,6 +352,7 @@ if (mascot) {
 
   mascot.addEventListener("pointerdown", (e) => {
     e.preventDefault();
+    playMambo();
     isDragging = true;
     mascot.setPointerCapture(e.pointerId);
     dragOffsetX = e.clientX - x;
@@ -368,6 +379,9 @@ if (mascot) {
   const releaseMascot = (e) => {
     if (!isDragging) return;
     isDragging = false;
+    if (Math.hypot(vx, vy) > 2) {
+      playMambo();
+    }
     if (mascot.hasPointerCapture(e.pointerId)) {
       mascot.releasePointerCapture(e.pointerId);
     }
@@ -390,20 +404,24 @@ if (mascot) {
           x = 0;
           vx = Math.abs(vx) * BOUNCE;
           facing = 1;
+          playMambo();
         } else if (x > maxX) {
           x = maxX;
           vx = -Math.abs(vx) * BOUNCE;
           facing = -1;
+          playMambo();
         }
 
         if (y < 0) {
           y = 0;
           vy = Math.abs(vy) * BOUNCE;
+          playMambo();
         } else if (y >= groundY) {
           y = groundY;
           if (Math.abs(vy) > 3.5) {
             vy = -vy * BOUNCE;
             vx *= 0.82;
+            playMambo();
           } else {
             vy = 0;
             vx = facing * WALK_SPEED;
